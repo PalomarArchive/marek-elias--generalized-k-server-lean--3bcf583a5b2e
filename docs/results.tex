@@ -1,0 +1,387 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\newfontfamily\LeanMono{Adwaita Mono}[Scale=0.92,Ligatures=NoCommon]
+\DefineVerbatimEnvironment{LeanStatement}{Verbatim}{
+ fontsize=\footnotesize, formatcom=\LeanMono,
+ breaklines=true, breakanywhere=false, breakindent=1em,
+ breaksymbolleft={}, breaksymbolright={}
+}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ALG}{\operatorname{ALG}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\fsc}{f_{\mathrm{sc}}}
+\setlength{\emergencystretch}{1.5em}
+\title{Generalized \texorpdfstring{$k$}{k}-server:\\problem and theorem statements}
+\author{\small\begin{tabular}{c}
+Andrea Celli \quad Jeffrey Theodore Rigos Champion \quad Valerio Cini\\
+Nemanja Draganic \quad Marek Elias\\
+Mariana Botelho da Gama \quad Paul Lou \quad Giulio Malavolta\\
+Emmanuela Orsini \quad Adam Polak \quad Mariana Rio Costa\\
+Laura Sanita \quad Jonas Benjamin Schmidt\\[1ex]
+\textit{Bocconi University}
+\end{tabular}}
+\date{3 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We state the generalized $k$-server problem and the main results of the
+accompanying Lean formalization: a tower lower bound on real lines and strict
+deterministic upper bounds on arbitrary metric spaces, including a bound of
+tower height $k+4$. This note contains statements and references, without
+proofs. The formal proofs are available in the accompanying repository.
+\end{abstract}
+
+\section{The online problem}
+Fix an integer $k\geq 1$. Server $i$ moves in its own metric space
+$(X_i,d_i)$, for $i=1,\ldots,k$. A configuration is a tuple
+$x\in\prod_{i=1}^k X_i$, and the initial configuration $s$ is prescribed.
+Moving from $x$ to $y$ costs
+\[
+ d_{\Pi}(x,y)=\sum_{i=1}^k d_i(x_i,y_i).
+\]
+
+A request is a tuple $r\in\prod_{i=1}^k X_i$. A configuration $x$ serves $r$
+if $x_i=r_i$ for at least one coordinate $i$. An online algorithm must serve
+each request before seeing the next one. A deterministic policy chooses its
+configuration as a function of the finite request history.
+
+For a finite request word $\sigma$, let $\ALG(\sigma)$ be the algorithm's
+total movement from $s$. Let $\OPT(\sigma)$ be the least total movement of a
+feasible offline path serving the same requests, using the same named servers
+and starting at $s$. For $c\geq 0$, a policy is \emph{$c$-competitive} if
+there is a constant $\beta\geq 0$, independent of $\sigma$, such that
+\[
+ \ALG(\sigma)\leq c\,\OPT(\sigma)+\beta
+ \qquad\text{for every finite request word }\sigma.
+\]
+It is \emph{strictly $c$-competitive} if this holds with $\beta=0$.
+The constant may depend on the metric instance, initial configuration,
+algorithm and $c$, but not on the request word or its length.
+
+A \emph{lazy} policy stays still when the current configuration already serves
+the request; otherwise, it moves exactly one server directly to its requested
+point. Ordinary $k$-server on a common metric is the special case in which
+all coordinate spaces are copies of that metric and requests are diagonal
+tuples $(r,\ldots,r)$.
+
+\newpage
+\section{Main theorems}
+Throughout, use the tower convention
+\[
+ T_0=1,\qquad T_{j+1}=2^{T_j}.
+\]
+\begin{theorem}[Tower lower bound on lines]\label{thm:lower}
+For every $k\geq 3$, every deterministic online algorithm for $k$ servers on
+$k$ real lines, with the usual distance and all servers starting at zero, fails to
+be $c$-competitive for every real $0\leq c<T_k$. Equivalently, for every such
+$c$ and every additive constant $\beta$, there is a finite request word
+$\sigma$ such that
+\[
+ \ALG(\sigma)>c\,\OPT(\sigma)+\beta.
+\]
+\end{theorem}
+The library also proves a stronger finite-support statement. Define
+\[
+ N_0=1,\qquad N_{j+1}=N_j\,2^{N_j},\qquad H_k=2^{N_{k-1}-1}.
+\]
+For every $k\geq 2$ and $\varepsilon>0$, there are finite subsets of the
+lines, containing zero and fixed before the algorithm is chosen, on which
+every nonnegative ratio below $H_k/(1+\varepsilon)$ fails. This remains true
+for algorithms allowed to leave those subsets. On full lines, every
+nonnegative ratio below $H_k$ fails.
+
+\begin{theorem}[Explicit upper bound]\label{thm:explicit}
+For every $k\geq 1$, arbitrary coordinate metric spaces and any prescribed
+initial configuration, there exists a lazy
+deterministic policy satisfying
+\[
+ \ALG(\sigma)\leq\fsc(k)\,\OPT(\sigma)
+ \qquad\text{for every finite request word }\sigma,
+\]
+where the explicit integer $\fsc(k)$ is defined in Section~\ref{sec:factor}.
+The policy receives no horizon, and the guarantee has no additive term.
+\end{theorem}
+
+\begin{theorem}[Refined tower upper bound]\label{thm:refined}
+Under the same metric and initial-configuration assumptions, for every
+$k\geq 2$ there exists a lazy deterministic policy, independent of the horizon,
+such that
+\[
+ \ALG(\sigma)\leq T_{k+4}\,\OPT(\sigma)
+ \qquad\text{for every finite request word }\sigma.
+\]
+\end{theorem}
+Both upper bounds use exactly the original servers and compare against every
+feasible offline path from the same start. No finiteness, compactness,
+boundedness or countability assumption is imposed on the coordinate spaces.
+
+Consequently, for $k\geq 3$, the optimal deterministic factor in the worst case
+over generalized $k$-server instances lies between $T_k$ and $T_{k+4}$.
+This leaves a constant gap in tower height. The line lower bound concerns
+generalized tuple requests; it does not assert the same lower bound for
+diagonal requests on scaled copies of a common metric.
+
+\newpage
+\section{Conventions and quantifiers}\label{sec:conventions}
+\paragraph{Offline comparison.}
+For $\sigma=(r^1,\ldots,r^n)$, a feasible offline path is any sequence
+$p^0,\ldots,p^n$ with $p^0=s$ and, for every $t=1,\ldots,n$,
+$p_i^t=r_i^t$ for some coordinate $i$. Its cost is
+\[
+ \sum_{t=1}^n\sum_{i=1}^k d_i(p_i^{t-1},p_i^t).
+\]
+There is no restriction to lazy offline paths, algorithm states, auxiliary
+spaces or a chosen family of comparisons. Intermediate movements may be
+shortcut by the triangle inequality; no terminal return to the start is
+required. A different fixed offline start changes the upper guarantee by at
+most the additive constant $c\,d_{\Pi}(s,s')$. The minimum defining $\OPT$ is
+attained for each finite word, even on arbitrary coordinate spaces. The
+formalization proves this by preserving the optimum on finite restrictions
+containing the start and all offered points.
+
+\paragraph{The lower bound allows the usual additive constant.}
+For fixed $k\geq 3$ and the fixed instance consisting of $k$ full real lines,
+Theorem~\ref{thm:lower} has the order
+\[
+ \forall A\;\forall c\in[0,T_k)\;\forall\beta\geq0\;
+ \exists\sigma:\quad\ALG_A(\sigma)>c\,\OPT(\sigma)+\beta.
+\]
+For the finite-support statement, the finite spaces are fixed after $k$ and
+$\varepsilon$ but before $A$, $c$ and $\beta$. Thus $\beta$ may depend on
+those spaces, their diameter and cardinality, the algorithm and its claimed
+ratio. The conclusion does not rely on choosing the spaces after $\beta$.
+Allowing an arbitrary real $\beta$ instead of a nonnegative one gives the
+same notion of competitiveness. The lower bound covers nonlazy algorithms
+with arbitrary memory and real positions. Its adaptive construction produces
+a finite word for each fixed deterministic policy; it makes no randomized
+oblivious-adversary lower-bound claim.
+
+\paragraph{One online policy for all words and horizons.}
+For each fixed metric instance and prescribed start, an upper theorem chooses
+one map $a$ from finite request histories to configurations, with $a(\varnothing)=s$,
+and only then quantifies over all finite words and all feasible offline paths.
+The response to $r^t$ is $a(r^1,\ldots,r^t)$. Equal observed histories therefore
+give equal responses, regardless of the future or the eventual horizon.
+The guarantee holds on every prefix, including words with $\OPT=0$.
+The metric instance is known to the policy; future requests are not.
+
+\paragraph{Relation to MSS and MTS.}
+The state space is $\prod_i X_i$ with metric $d_{\Pi}$. Request $r$ has feasible set
+$R(r)=\{x:\exists i,\ x_i=r_i\}$, so this is a metrical service system (MSS),
+or a metrical task system (MTS) whose task is zero on $R(r)$ and infinite
+outside it~\cite{S14,BLS92}. Both movement and offline costs agree exactly.
+Only these coordinate-cross requests are allowed; unrestricted MSS/MTS lower
+bounds concern larger task families. On finite spaces, their state count is
+$\prod_i |X_i|$, not $k$.
+
+\paragraph{Computational scope.}
+The upper results establish deterministic causal strategy existence in this
+model. Classical choice and finite-action compactness choose a single
+consistent policy; they do not provide an extracted program or a proof of
+computability on encoded finite inputs. This distinction applies also to
+the refined finite-space horizon-removal argument. No running-time or
+effective-implementation claim is made here.
+
+\newpage
+\section{The explicit factor and formal scope}\label{sec:factor}
+For fixed $k\geq 1$, define integers $a_1,\ldots,a_k$ by $a_1=k$ and,
+for $1\leq r<k$,
+\begin{gather*}
+ S_r=\sum_{j=1}^r a_j,\qquad
+ P_r=\prod_{j=1}^r(a_j+1),\\
+ a_{r+1}=(k+S_r^2)\,2^{P_r-1}-S_r^2.
+\end{gather*}
+Set
+\[
+ H=\prod_{j=1}^k(a_j+1),\qquad F=H^H.
+\]
+Here $H$ is an upper-bound constant, distinct from the lower-bound sequence
+$H_k$. With
+\[
+ q=6Fk+1,\qquad M=4^q,\qquad m=2Fq(1+2F)^k,
+\]
+the factor in Theorem~\ref{thm:explicit} is
+\[
+ \boxed{\fsc(k)=163840000\,M^6 k^2 4^k m^3.}
+\]
+The upper results are mathematical existence statements using exact reals and
+classical choice. Executable rational extraction and running-time bounds are
+outside the formalized scope. The three main declarations are stated
+independently in \path{formalization/Challenge.lean};
+\path{formalization/Solution.lean} imports their proved counterparts:
+\begin{center}
+\small
+\begin{tabular}{ll}
+Theorem~\ref{thm:lower} & \texttt{full\_line\_tower\_lower\_bound}\\
+Theorem~\ref{thm:explicit} & \texttt{fsc\_standard\_weighted}\\
+Theorem~\ref{thm:refined} & \texttt{refined\_tower\_standard\_weighted}
+\end{tabular}
+\end{center}
+These lie in the corresponding lower- and upper-bound namespaces.
+
+The accompanying development formalizes arguments from unpublished manuscripts
+whose provenance is recorded in \path{formalization/formalization.yaml}.
+This note omits those manuscripts and their proofs. Automated kernel checking
+is distinct from independent human peer review.
+
+\newpage
+\section{Prior work}
+Koutsoupias and Taylor~\cite{KT04} study the generalized model and the CNN
+problem. Sitters and Stougie~\cite{SS06} give a constant-competitive algorithm
+for the generalized two-server problem on arbitrary metric spaces.
+Sitters~\cite{S14} subsequently proves that the generalized work function
+algorithm is constant-competitive for this problem.
+
+On uniform metrics, Bansal, Eli\'{a}\v{s}, Koumoutsos and Nederlof~\cite{BEKN23}
+give deterministic $O(k2^k)$ and randomized $O(k^3\log k)$ algorithms, as well
+as a doubly exponential deterministic bound when coordinate metrics have
+different scales. Bienkowski, Je\.{z} and Schmidt~\cite{BJS19} improve the
+randomized upper bound on uniform metrics to $O(k^2\log k)$ and prove a
+randomized lower bound of $\Omega(k)$.
+
+Weighted $k$-server is the specialization to scaled copies of a common metric
+with diagonal requests. On uniform metrics, Fiat and Ricklin~\cite{FR94}
+give a doubly exponential deterministic upper bound; Bansal, Eli\'{a}\v{s}
+and Koumoutsos~\cite{BEK17} prove a doubly exponential deterministic lower
+bound. Chiplunkar and Vishwanathan~\cite{CV20} establish tight bounds for
+randomized memoryless algorithms against adaptive online adversaries.
+For randomized algorithms against an
+oblivious adversary, Ayyadevara and Chiplunkar~\cite{AC21} prove an
+$\Omega(2^k)$ lower bound. Ayyadevara, Chiplunkar and Sharma~\cite{ACS24}
+develop a decomposition approach. Bijoy, Mondal and Chiplunkar~\cite{BMC26}
+give an $\exp(O(k^2))$ randomized upper bound, also for generalized servers
+on differently scaled uniform metrics. These randomized results concern
+uniform metrics; Theorems~\ref{thm:lower}--\ref{thm:refined} concern
+deterministic bounds on lines and arbitrary metrics.
+
+\begin{thebibliography}{12}
+\small
+\setlength{\itemsep}{3pt}
+\bibitem{KT04}
+E.~Koutsoupias and D.~S.~Taylor.
+\newblock The CNN problem and other $k$-server variants.
+\newblock \emph{Theoretical Computer Science}, 324(2--3):347--359, 2004.
+\newblock \href{https://doi.org/10.1016/j.tcs.2004.06.002}{doi:10.1016/j.tcs.2004.06.002}.
+\bibitem{SS06}
+R.~A.~Sitters and L.~Stougie.
+\newblock The generalized two-server problem.
+\newblock \emph{Journal of the ACM}, 53(3):437--458, 2006.
+\newblock \href{https://doi.org/10.1145/1147954.1147960}{doi:10.1145/1147954.1147960}.
+\bibitem{S14}
+R.~Sitters.
+\newblock The generalized work function algorithm is competitive for the generalized 2-server problem.
+\newblock \emph{SIAM Journal on Computing}, 43(1):96--125, 2014.
+\newblock \href{https://doi.org/10.1137/120885309}{doi:10.1137/120885309}.
+\bibitem{BEKN23}
+N.~Bansal, M.~Eli\'{a}\v{s}, G.~Koumoutsos and J.~Nederlof.
+\newblock Competitive algorithms for generalized $k$-server in uniform metrics.
+\newblock \emph{ACM Transactions on Algorithms}, 19(1), 2023.
+\newblock \href{https://doi.org/10.1145/3568677}{doi:10.1145/3568677}.
+\bibitem{BJS19}
+M.~Bienkowski, \L.~Je\.{z} and P.~Schmidt.
+\newblock Slaying Hydrae: Improved bounds for generalized $k$-server in uniform metrics.
+\newblock In \emph{ISAAC}, LIPIcs 149, pp.~14:1--14:14, 2019.
+\newblock \href{https://doi.org/10.4230/LIPIcs.ISAAC.2019.14}{doi:10.4230/LIPIcs.ISAAC.2019.14}.
+\bibitem{FR94}
+A.~Fiat and M.~Ricklin.
+\newblock Competitive algorithms for the weighted server problem.
+\newblock \emph{Theoretical Computer Science}, 130(1):85--99, 1994.
+\bibitem{BEK17}
+N.~Bansal, M.~Eli\'{a}\v{s} and G.~Koumoutsos.
+\newblock Weighted $k$-server bounds via combinatorial dichotomies.
+\newblock In \emph{FOCS}, 2017.
+\newblock \href{https://arxiv.org/abs/1704.03318}{arXiv:1704.03318}.
+\bibitem{CV20}
+A.~Chiplunkar and S.~Vishwanathan.
+\newblock Randomized memoryless algorithms for the weighted and the generalized $k$-server problems.
+\newblock \emph{ACM Transactions on Algorithms}, 16(1):14:1--14:28, 2020.
+\bibitem{AC21}
+N.~Ayyadevara and A.~Chiplunkar.
+\newblock The randomized competitive ratio of weighted $k$-server is at least exponential.
+\newblock In \emph{ESA}, LIPIcs 204, pp.~9:1--9:11, 2021.
+\newblock \href{https://doi.org/10.4230/LIPIcs.ESA.2021.9}{doi:10.4230/LIPIcs.ESA.2021.9}.
+\bibitem{ACS24}
+N.~Ayyadevara, A.~Chiplunkar and A.~Sharma.
+\newblock A decomposition approach to the weighted $k$-server problem.
+\newblock In \emph{FSTTCS}, LIPIcs 323, pp.~6:1--6:17, 2024.
+\newblock \href{https://doi.org/10.4230/LIPIcs.FSTTCS.2024.6}{doi:10.4230/LIPIcs.FSTTCS.2024.6}.
+\bibitem{BMC26}
+A.~Bijoy, A.~Mondal and A.~Chiplunkar.
+\newblock Weighted $k$-server admits an exponentially competitive algorithm.
+\newblock In \emph{SODA}, 2026.
+\newblock \href{https://arxiv.org/abs/2507.12130}{arXiv:2507.12130}.
+\bibitem{BLS92}
+A.~Borodin, N.~Linial and M.~E.~Saks.
+\newblock An optimal on-line algorithm for metrical task system.
+\newblock \emph{Journal of the ACM}, 39(4):745--763, 1992.
+\newblock \href{https://doi.org/10.1145/146585.146588}{doi:10.1145/146585.146588}.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{Verbatim Lean theorem declarations}
+The following three declarations are copied verbatim from
+\path{formalization/Challenge.lean}. Line wrapping is typographical only.
+The \texttt{sorry} terms are deliberate placeholders in that independent
+specification file, not admitted proofs in the solution.
+\path{formalization/Solution.lean} imports the proved declarations of the same names.
+
+\subsection*{Theorem 1: tower lower bound}
+Namespace: \path{GeneralizedKServer.TowerLowerBound}.
+\begin{LeanStatement}
+theorem full_line_tower_lower_bound (k : ℕ) (hk : 3 ≤ k) (A : OnlineAlg k)
+    (c : ℝ) (hc : 0 ≤ c) (hgap : c < (tower k : ℝ)) : ¬ Competitive A c := by
+  sorry
+\end{LeanStatement}
+
+\subsection*{Theorem 2: explicit upper bound}
+Namespace: \path{GeneralizedKServer.UpperBound}. Both upper declarations have
+the following implicit context; their supporting definitions are in Challenge.
+\begin{LeanStatement}
+universe u
+variable {k D : ℕ} {X : Fin k → Type u}
+variable [inst : ∀ i, MetricSpace (X i)]
+\end{LeanStatement}
+The formal declarations allow positive weights in addition to arbitrary
+coordinate metrics. Theorems~\ref{thm:explicit} and~\ref{thm:refined} above are
+their instances with every weight equal to one. Positive weights can equivalently
+be absorbed into the coordinate metrics.
+\begin{LeanStatement}
+theorem fsc_standard_weighted (hk : 0 < k) (w : Fin k → ℝ) (hw : ∀ i, 0 < w i) (s : Config X) :
+    ∃ a : List (Config X) → Config X,
+      a [] = s ∧
+      (∀ hist r, ∃ i, a (hist ++ [r]) i = r i) ∧
+      (∀ hist r,
+        ((∃ i, a hist i = r i) → a (hist ++ [r]) = a hist) ∧
+        ((¬ ∃ i, a hist i = r i) → ∃ i, a (hist ++ [r]) = Function.update (a hist) i (r i))) ∧
+      ∀ (σ : List (Config X)) (P : Trace (σ.map (tupleRequest hk))),
+        (∑ t ∈ Finset.range σ.length, ∑ i, w i * dist (a (σ.take t) i) (a (σ.take (t + 1)) i)) ≤
+          (BalancedParameters.fsc k : ℝ) * weightedTravelCost w s P.path := by
+  sorry
+\end{LeanStatement}
+
+\subsection*{Theorem 3: refined tower upper bound}
+Namespace and implicit context are the same as for Theorem~\ref{thm:explicit}.
+\begin{LeanStatement}
+theorem refined_tower_standard_weighted (hk : 2 ≤ k)
+    (w : Fin k → ℝ) (hw : ∀ i, 0 < w i) (s : Config X) :
+    ∃ a : List (Config X) → Config X,
+      a [] = s ∧
+      (∀ hist r, ∃ i, a (hist ++ [r]) i = r i) ∧
+      (∀ hist r,
+        ((∃ i, a hist i = r i) → a (hist ++ [r]) = a hist) ∧
+        ((¬ ∃ i, a hist i = r i) → ∃ i, a (hist ++ [r]) = Function.update (a hist) i (r i))) ∧
+      ∀ (σ : List (Config X)) (P : Trace (σ.map (tupleRequest (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hk)))),
+        (∑ t ∈ Finset.range σ.length, ∑ i, w i * dist (a (σ.take t) i) (a (σ.take (t + 1)) i)) ≤
+          (TowerLowerBound.tower (k + 4) : ℝ) * weightedTravelCost w s P.path := by
+  sorry
+\end{LeanStatement}
+\end{document}

@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GeneralizedKServer.TowerLowerBound.full_line_tower_lower_bound",
+    "GeneralizedKServer.UpperBound.fsc_standard_weighted",
+    "GeneralizedKServer.UpperBound.refined_tower_standard_weighted"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

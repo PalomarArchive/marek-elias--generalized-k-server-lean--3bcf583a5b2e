@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Deterministic generalized k-server: tower lower bound and strict upper bound"
+  description: >-
+    For generalized k-server, each named server moves in its own metric space,
+    a request specifies one point per space, and matching any coordinate serves
+    the request. The development proves a height-k tower lower bound on the
+    deterministic competitive ratio on k real lines for k at least three,
+    allowing arbitrary additive constants. It also proves existence of a lazy
+    deterministic algorithm on arbitrary metric spaces with arbitrary positive
+    movement weights and prescribed initial configuration, with an explicit
+    factor depending only on k and no additive cost or horizon input. The refined
+    deterministic factor is at most tower(k+4) for k at least two.
+  authors:
+    - "Andrea Celli"
+    - "Jeffrey Theodore Rigos Champion"
+    - "Valerio Cini"
+    - "Nemanja Draganic"
+    - "Marek Elias"
+    - "Mariana Botelho da Gama"
+    - "Paul Lou"
+    - "Giulio Malavolta"
+    - "Emmanuela Orsini"
+    - "Adam Polak"
+    - "Mariana Rio Costa"
+    - "Laura Sanita"
+    - "Jonas Benjamin Schmidt"
+  license: "Apache-2.0"
+  responsible_maintainers: ["Marek Elias"]
+classification:
+  arxiv: ["cs.DS"]
+  msc2020: ["68W27", "68W40", "03B35"]
+sources:
+  - title: "Generalized k-server: problem and theorem statements"
+    type: "other"
+    location: "../docs/results.pdf (LaTeX source: ../docs/results.tex)"
+    relationship: "formalizes"
+    note: >-
+      Public statement-only account, with the same author list as this project.
+      Theorems 1–3, the finite-support strengthening, explicit constants and
+      competitive-analysis conventions. No informal proofs are included.
+  - title: "A Tower Lower Bound for Generalized k-Server: Multi-scale helpers on the line"
+    authors: ["Marek Elias"]
+    type: "other"
+    location: "Private unpublished manuscript; not distributed with this repository"
+    relationship: "formalizes"
+    note: "Theorem 1.1 and the height-k consequence of Lemma 8.1; construction in Sections 3–8."
+  - title: "Generalized k-server on arbitrary metrics"
+    authors: ["Marek Elias"]
+    type: "other"
+    location: "Private unpublished manuscript, 1 November 2026; not distributed"
+    relationship: "formalizes"
+    note: >-
+      Complete baseline argument and self-contained quantitative refinement,
+      culminating in the standard weighted arbitrary-space upper bound
+      (Theorem 12.3, with the self-contained factor fsc).
+  - title: "Removing the log* k loss in tower height"
+    authors: ["Marek Elias"]
+    type: "other"
+    location: "Private unpublished manuscript, 3 November 2026; not distributed"
+    relationship: "formalizes"
+    note: >-
+      Deterministic Theorem 1.1 and its coordinate-core, support-recurrence,
+      geometric finiteness, numerical and online construction (Sections 2–5).
+      Randomized results are outside the claimed scope.
+related_formalizations: []
+status:
+  scope: >-
+    Comparator advertises the tower lower bound and the strict, lazy, weighted
+    upper bounds for standard tuple requests, including the refined tower(k+4)
+    bound on arbitrary metrics with positive weights. The library additionally proves
+    the sharper H(k) lower threshold, fixed finite-support versions, comparison
+    with offline optimum, and the upper construction for bounded finite crosses.
+    Rational executable extraction, the conditional classical-server refinement,
+    the randomized results, and the separate geometric obstruction are outside the claimed scope.
+    Private manuscript PDFs are not distributed. Their optional results are not
+    additional submitted claims.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Agent-generated Lean proofs using mathlib tactics, local Lean compilation,
+        declaration dependency and axiom audits, and source-to-statement review.
+        A complete historical model/version log was not retained.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local Linux workstation"
+      prompting_notes: >-
+        Human supplied the three manuscripts and milestone/checkpoint plans,
+        directed incremental formalization, and requested complete proof audits
+        and a comparison with the standard literature model.
+  spend_usd: "not tracked"
+  notes: >-
+    Marek Elias directed the work and selected the mathematical scope. Codex
+    implemented the formalization and performed automated reviews. These checks
+    do not constitute independent human peer review. Authors and maintainer
+    credits are as supplied by the maintainer for this preparation.
+fidelity:
+  divergences: >-
+    The upper result is mathematical existence with exact real arithmetic and
+    classical choice, not extracted executable code. No efficiency is claimed.
+    It has strict competitiveness as requested. The general-cross internal model
+    is specialized to exactly one requested point per coordinate in the advertised
+    upper theorem. The lower result uses real lines with zero initial positions.
+    Its full development supplies finite supports fixed before the algorithm.
+    Optional manuscript branches listed in status.scope are not claimed.
+review:
+  status: "self-assessed; no independent human peer review recorded"
+  reviewers: []
+  notes: >-
+    Agent reviews compared the endpoint definitions with the source manuscripts
+    and the standard generalized k-server model. Repository audits check the
+    entire project namespaces for forbidden axioms, require construction
+    dependencies, and translate the lower and upper endpoint models to verify their agreement.
+    Current reproducible validation commands and limitations are in PALOMAR.md.
+alignment:
+  namespace: "GeneralizedKServer"
+  statements:
+    - source: "../docs/results.pdf, Theorem 1 and the finite-support strengthening"
+      lean: "GeneralizedKServer.TowerLowerBound.full_line_tower_lower_bound"
+      module: "TowerLowerBound.LowerBound"
+      status: "proved"
+      note: "No deterministic ratio below tower(k), even with additive cost, for k ≥ 3."
+    - source: "../docs/results.pdf, Theorem 2 and the explicit factor"
+      lean: "GeneralizedKServer.UpperBound.fsc_standard_weighted"
+      module: "UpperBound.StandardCorollaries"
+      status: "proved"
+      note: "Strict, lazy, horizon-free existence for arbitrary metrics and positive weights."
+    - source: "../docs/results.pdf, Theorem 3"
+      lean: "GeneralizedKServer.UpperBound.refined_tower_standard_weighted"
+      module: "UpperBound.RefinedWeighted"
+      status: "proved"
+      note: "Strict, lazy tower(k+4) bound for k ≥ 2, arbitrary metrics and positive weights."
+acknowledgements: "Lean, mathlib and its dependencies; OpenAI Codex assistance."
